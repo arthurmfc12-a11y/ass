@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amigo Secreto - Sala de Sorteio</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --whatsapp: #25d366;
+      --whatsapp-hover: #1ebe5d;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    p.subtitle {
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .row > div {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-add {
+      background: #334155;
+      color: white;
+      width: 100%;
+      margin-top: 6px;
+    }
+
+    .btn-add:hover {
+      background: #475569;
+    }
+
+    .btn-whatsapp {
+      background: var(--whatsapp);
+      color: #052e16;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .btn-whatsapp:hover {
+      background: var(--whatsapp-hover);
+    }
+
+    .btn-remove {
+      background: transparent;
+      color: var(--danger);
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
+
+    .list {
+      margin: 20px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 10px;
+      gap: 10px;
+    }
+
+    .item-info strong {
+      display: block;
+      font-size: 1rem;
+    }
+
+    .item-info span {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      background: #334155;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      margin-left: 6px;
+    }
+
+    .reveal-box {
+      text-align: center;
+      padding: 20px 10px;
+    }
+
+    .secret-card {
+      background: #0f172a;
+      border: 2px dashed var(--primary);
+      border-radius: 14px;
+      padding: 28px 16px;
+      margin: 20px 0;
+    }
+
+    .secret-name {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #818cf8;
+      margin-top: 8px;
+      word-break: break-word;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .warning {
+      background: rgba(234, 179, 8, 0.12);
+      border: 1px solid rgba(234, 179, 8, 0.4);
+      color: #fde047;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TELA 1: CRIAR SALA E SORTEAR -->
+  <div class="container" id="setup-view">
+    <h1>🎁 Amigo Secreto</h1>
+    <p class="subtitle">Crie a sala, adicione os participantes e envie o resultado secreto no WhatsApp.</p>
+
+    <div class="form-group">
+      <label for="room-name">Nome da Sala</label>
+      <input type="text" id="room-name" placeholder="Ex: Amigo Secreto da Galera 2026" />
+    </div>
+
+    <hr style="border-color: var(--border); margin: 18px 0;" />
+
+    <div class="row">
+      <div class="form-group">
+        <label for="person-name">Nome do Participante</label>
+        <input type="text" id="person-name" placeholder="Ex: Davi" />
+      </div>
+      <div class="form-group">
+        <label for="person-phone">WhatsApp (com DDD)</label>
+        <input type="tel" id="person-phone" placeholder="Ex: 75999998888" />
+      </div>
+    </div>
+
+    <button class="btn-add" onclick="addParticipant()">+ Adicionar na Sala</button>
+
+    <div style="margin-top: 20px; font-size: 0.9rem; color: var(--muted);">
+      Participantes na sala <span class="badge" id="count-badge">0</span>
+    </div>
+
+    <div class="list" id="participants-list"></div>
+
+    <button class="btn-primary" onclick="runDraw()">🎲 Realizar Sorteio e Gerar Links</button>
+  </div>
+
+  <!-- TELA 2: RESULTADOS PARA ENVIO NO WHATSAPP -->
+  <div class="container hidden" id="results-view">
+    <h1 id="result-room-title">🎁 Sorteio Realizado!</h1>
+    <p class="subtitle">Clique no botão verde de cada pessoa para mandar o link secreto no WhatsApp dela. Não abra os links dos outros!</p>
+
+    <div class="warning">
+      ⚠️ <strong>Dica:</strong> Se você abriu este arquivo direto do seu computador (<code>file:///</code>), suba ele em um site grátis (como Netlify Drop) antes de enviar os links, senão as outras pessoas não conseguem abrir pelo celular.
+    </div>
+
+    <div class="list" id="links-list"></div>
+
+    <button class="btn-add" onclick="resetRoom()">← Voltar / Criar Nova Sala</button>
+  </div>
+
+  <!-- TELA 3: REVELAÇÃO DO AMIGO SECRETO (QUANDO A PESSOA CLICA NO LINK) -->
+  <div class="container hidden" id="reveal-view">
+    <div class="reveal-box">
+      <h1 id="reveal-room">🎁 Amigo Secreto</h1>
+      <p class="subtitle" id="reveal-greeting">Olá! Prepare-se para ver quem você tirou.</p>
+
+      <button class="btn-primary" id="btn-show-secret" onclick="showSecret()">
+        👀 Revelar meu Amigo Secreto
+      </button>
+
+      <div class="secret-card hidden" id="secret-box">
+        <span style="color: var(--muted); font-size: 0.95rem;">Você tirou:</span>
+        <div class="secret-name" id="secret-target">---</div>
+      </div>
+
+      <p style="color: var(--muted); font-size: 0.85rem; margin-top: 16px;">
+        Guarde segredo! Ninguém mais sabe quem você tirou.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    let participants = [];
+    let decodedSecret = null;
+
+    // Codifica dados em Base64 compatível com acentos (UTF-8)
+    function encodePayload(obj) {
+      const json = JSON.stringify(obj);
+      return btoa(unescape(encodeURIComponent(json)));
+    }
+
+    // Decodifica dados da URL
+    function decodePayload(str) {
+      try {
+        const json = decodeURIComponent(escape(atob(str)));
+        return JSON.parse(json);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Verifica ao abrir a página se é um link de revelação (?s=...)
+    window.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      const secretParam = params.get("s");
+
+      if (secretParam) {
+        const data = decodePayload(secretParam);
+        if (data && data.giver && data.receiver) {
+          decodedSecret = data;
+          document.getElementById("setup-view").classList.add("hidden");
+          document.getElementById("reveal-view").classList.remove("hidden");
+          document.getElementById("reveal-room").textContent = "🎁 " + (data.room || "Amigo Secreto");
+          document.getElementById("reveal-greeting").textContent =
+            `Olá, ${data.giver}! Clique abaixo para descobrir quem você vai presentear:`;
+        }
+      }
+    });
+
+    function showSecret() {
+      if (!decodedSecret) return;
+      document.getElementById("btn-show-secret").classList.add("hidden");
+      document.getElementById("secret-box").classList.remove("hidden");
+      document.getElementById("secret-target").textContent = decodedSecret.receiver;
+    }
+
+    function addParticipant() {
+      const nameInput = document.getElementById("person-name");
+      const phoneInput = document.getElementById("person-phone");
+
+      const name = nameInput.value.trim();
+      const rawPhone = phoneInput.value.replace(/\D/g, "");
+
+      if (!name) {
+        alert("Digite o nome do participante.");
+        return;
+      }
+
+      if (rawPhone.length < 10) {
+        alert("Digite um número de WhatsApp válido com DDD (ex: 75999998888).");
+        return;
+      }
+
+      // Garante código do Brasil (55) se não foi digitado
+      const phone = rawPhone.startsWith("55") && rawPhone.length >= 12 ? rawPhone : "55" + rawPhone;
+
+      participants.push({ name, phone });
+      nameInput.value = "";
+      phoneInput.value = "";
+      nameInput.focus();
+
+      renderParticipants();
+    }
+
+    function removeParticipant(index) {
+      participants.splice(index, 1);
+      renderParticipants();
+    }
+
+    function renderParticipants() {
+      const list = document.getElementById("participants-list");
+      const badge = document.getElementById("count-badge");
+      badge.textContent = participants.length;
+      list.innerHTML = "";
+
+      participants.forEach((p, index) => {
+        const div = document.createElement("div");
+        div.className = "item";
+        div.innerHTML = `
+          <div class="item-info">
+            <strong>${escapeHtml(p.name)}</strong>
+            <span>+${p.phone}</span>
+          </div>
+          <button class="btn-remove" onclick="removeParticipant(${index})">Remover</button>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    // Sorteio circular (garante que ninguém tire a si mesmo e forma um ciclo único)
+    function runDraw() {
+      if (participants.length < 3) {
+        alert("Adicione pelo menos 3 pessoas na sala para fazer o amigo secreto!");
+        return;
+      }
+
+      const roomName = document.getElementById("room-name").value.trim() || "Amigo Secreto";
+
+      // Embaralha cópia da lista (Fisher-Yates)
+      const shuffled = [...participants];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+
+      // Cada pessoa i tira a pessoa (i + 1) % N
+      const pairs = shuffled.map((giver, i) => {
+        const receiver = shuffled[(i + 1) % shuffled.length];
+        return { giver, receiver };
+      });
+
+      // Ordena na mesma ordem em que foram cadastrados para facilitar o envio
+      const orderedPairs = participants.map(p => pairs.find(pair => pair.giver === p));
+
+      renderResults(roomName, orderedPairs);
+    }
+
+    function renderResults(roomName, pairs) {
+      document.getElementById("setup-view").classList.add("hidden");
+      document.getElementById("results-view").classList.remove("hidden");
+      document.getElementById("result-room-title").textContent = "🎁 " + roomName;
+
+      const baseUrl = window.location.origin + window.location.pathname;
+      const linksList = document.getElementById("links-list");
+      linksList.innerHTML = "";
+
+      pairs.forEach(({ giver, receiver }) => {
+        const payload = encodePayload({
+          room: roomName,
+          giver: giver.name,
+          receiver: receiver.name
+        });
+
+        const secretUrl = `${baseUrl}?s=${encodeURIComponent(payload)}`;
+        const message = `Oi, ${giver.name}! 🎁 Você entrou no *${roomName}*.\n\nClique no seu link secreto para descobrir quem você tirou (não compartilhe com ninguém):\n${secretUrl}`;
+        const whatsappUrl = `https://wa.me/${giver.phone}?text=${encodeURIComponent(message)}`;
+
+        const div = document.createElement("div");
+        div.className = "item";
+        div.innerHTML = `
+          <div class="item-info">
+            <strong>${escapeHtml(giver.name)}</strong>
+            <span>+${giver.phone}</span>
+          </div>
+          <a class="btn-whatsapp" href="${whatsappUrl}" target="_blank" rel="noopener noreferrer">
+            Enviar WhatsApp
+          </a>
+        `;
+        linksList.appendChild(div);
+      });
+    }
+
+    function resetRoom() {
+      document.getElementById("results-view").classList.add("hidden");
+      document.getElementById("setup-view").classList.remove("hidden");
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Permite pressionar Enter nos inputs para adicionar rápido
+    document.getElementById("person-phone").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addParticipant();
+    });
+  </script>
+</body>
+</html>
